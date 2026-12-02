@@ -334,14 +334,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npx -y @sphior/scan@0.1.11 run . --sarif sphior.sarif --fail-on high
+      - run: npx -y @sphior/scan@0.1.12 run . --sarif sphior.sarif --fail-on high
       - uses: github/codeql-action/upload-sarif@v3
         if: always()
         with:
           sarif_file: sphior.sarif
 ```
 
-- Pin the version (`@sphior/scan@0.1.11`) so a ruleset update never changes results without a
+- Pin the version (`@sphior/scan@0.1.12`) so a ruleset update never changes results without a
   commit on your side.
 - Each SARIF rule carries `security-severity` (9.5 / 8.0 / 5.5 / 3.0 / 1.0 for critical → info)
   and CWE / OWASP tags, and each result a `sphiorFingerprint`, so GitHub ranks alerts and tracks
@@ -673,7 +673,7 @@ edits, it scans that one file and hands anything **high or critical** straight b
 the line, why it matters and how to fix it. The agent fixes it before moving on, and the next edit
 is scanned again. When the file is clean it says nothing.
 
-It runs `npx @sphior/scan@0.1.11 run <file>` on your machine. No account, nothing uploaded. Paths
+It runs `npx @sphior/scan@0.1.12 run <file>` on your machine. No account, nothing uploaded. Paths
 in `.sphiorignore` are skipped as usual. If the scanner cannot run (no Node.js, offline on first
 use), the agent keeps working and you see one line saying the file was not scanned.
 
@@ -835,10 +835,10 @@ See its [README](packages/ai-governance-mcp/README.md) for setup.
 
 | Package | Version | Ruleset bundled |
 |---|---|---|
-| `@sphior/scan` (CLI, language server) | 0.1.11 | `2026.11.16-25` |
+| `@sphior/scan` (CLI, language server) | 0.1.12 | `2026.11.16-25` |
 | `sphior-code-mcp` | 1.1.13 | `2026.11.16-25` (through `@sphior/scan` 0.1.11) |
-| Claude Code / Cursor plugin and Gemini CLI extension `sphior-code` | 0.3.3 | four skills; the Cursor plugin also starts `sphior-code-mcp@1.1.13` |
-| Claude Code / Codex / Cursor plugin `sphior-code-guard` | 0.1.2 | runs `@sphior/scan@0.1.11` on each edited file |
+| Claude Code / Cursor plugin and Gemini CLI extension `sphior-code` | 0.3.4 | four skills; the Cursor plugin also starts `sphior-code-mcp@1.1.13` |
+| Claude Code / Codex / Cursor plugin `sphior-code-guard` | 0.1.3 | runs `@sphior/scan@0.1.12` on each edited file |
 | VS Code extension, Visual Studio Marketplace | 0.1.6 | `2026.11.16-25` |
 | VS Code extension, Open VSX | 0.1.6 | `2026.11.16-25` |
 | JetBrains plugin | 0.1.3 | `2026.11.16-25` |
