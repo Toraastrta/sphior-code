@@ -7,6 +7,13 @@ and **AI coding assistants**. It runs entirely on your machine.
 **No AI in detection. No source upload. No telemetry. No account.** The same code always produces
 the same findings.
 
+![npx @sphior/scan run . in a terminal: seven findings sorted by severity, two critical, four high and one medium, each with its file, line and CWE](assets/cli-scan.png)
+
+On pull requests, the [GitHub App](#sphior-code-on-github) comments on each line that adds a
+vulnerability, with the CWE and the fix:
+
+![SPHIOR CODE line comments on a pull request: each names the issue, the CWE, the fix and the rule](assets/pr-review-inline.png)
+
 [![npm](https://img.shields.io/npm/v/%40sphior%2Fscan?label=%40sphior%2Fscan)](https://www.npmjs.com/package/@sphior/scan)
 [![MCP server](https://img.shields.io/npm/v/sphior-code-mcp?label=sphior-code-mcp)](https://www.npmjs.com/package/sphior-code-mcp)
 [![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/sphior.sphior-code?label=VS%20Code)](https://marketplace.visualstudio.com/items?itemName=sphior.sphior-code)
@@ -66,7 +73,17 @@ SPHIOR CODE: 9 findings (critical=3 high=5 medium=1 low=0) 3 files scanned engin
 
 Piped, the same command prints SARIF instead, so `npx @sphior/scan run . | jq` works.
 
-Then hand the findings to the AI assistant you already use:
+Then let the AI coding assistant you already use fix them:
+
+```bash
+npx @sphior/scan fix
+```
+
+`fix` scans again, collects the critical and high findings, and starts Claude Code, Codex,
+Gemini CLI or Cursor (the first one it finds) with instructions for each one. See
+[Fix with your AI assistant](#fix-with-your-ai-assistant).
+
+To let your assistant scan on its own as it works, add the MCP server:
 
 ```bash
 claude mcp add sphior-code -- npx -y sphior-code-mcp
@@ -269,6 +286,34 @@ binary and skipped. Build output and fetched dependencies are skipped by directo
 `.venv`, `venv`, `__pycache__`, `target`, `.gradle`, `vendor`, `Pods`, `.terraform`, `.git` and
 similar. `.gitignore` is not read.
 
+In a terminal, each finding in the table is followed by one line on how to fix it, and severities
+are shown in color. Set `NO_COLOR=1` to turn color off; piped output never has color.
+
+### Fix with your AI assistant
+
+```bash
+npx @sphior/scan fix [dir|file] [--min high] [--with claude|codex|gemini|cursor-agent] [--print]
+```
+
+`fix` scans the directory (the current one if you leave it out), keeps the findings at `--min` or
+above (`high` by default), and starts your AI coding CLI with one instruction per place to fix:
+where it is, why it matters and how to fix it. Your assistant opens the files and writes the fix;
+SPHIOR CODE itself does not change your code. Your assistant's own approval settings apply, so
+review the changes before you merge them.
+
+| Option | What it does |
+|---|---|
+| `--min <severity>` | Include findings at or above `critical`, `high`, `medium`, `low` or `info`. Default `high`. |
+| `--with <assistant>` | Use this one: `claude`, `codex`, `gemini` or `cursor-agent` (`cursor` also works). By default the first one found on `PATH`, in that order. |
+| `--print` | Do not start anything; print the instructions to paste into any assistant. |
+| `--no-ignore-file` | Ignore `.sphiorignore` for this run. |
+
+The instructions contain the file, line, CWE and remediation for each finding, never your source
+code or the value of a secret. They tell the assistant not to hide a finding with a suppression:
+accepting one stays a decision for a person. When no assistant is found, or the output is not a
+terminal, the instructions are printed instead. Several findings on the same line are handed over
+as one place to fix.
+
 ---
 
 ## CI and GitHub code scanning
@@ -383,6 +428,8 @@ Install **SPHIOR CODE** from the
 or [Open VSX](https://open-vsx.org/extension/sphior/sphior-code) (for Cursor, Windsurf, VSCodium).
 Requires VS Code 1.85 or later. Node.js does not need to be installed separately.
 
+![VS Code with the SPHIOR CODE extension: the SQL injection, command injection and XSS lines are underlined, and the hover shows the issue, the fix, the rule id and a Quick Fix](assets/vscode-hover.png)
+
 - Findings appear in the editor and the Problems panel **as you open and edit** a file, with the
   source `SPHIOR`, the rule id as the code, and a link to the CWE.
 - Severity maps to the editor's levels: critical and high → Error, medium → Warning,
@@ -420,6 +467,8 @@ JetBrains IDE from 2024.2, because files are matched by name rather than through
 `sphior-code-mcp` is a Model Context Protocol server. It lets the assistant you already use —
 Claude Code, Cursor, GitHub Copilot, Windsurf, Cline, Continue, Zed, JetBrains AI Assistant —
 scan your workspace and fix what it finds. **SPHIOR finds; your assistant writes the fix.**
+
+![Claude Code asked to use sphior-code: it scans the project, fixes the SQL injection and the command injection, re-scans to confirm 0 critical issues, and lists the high and medium findings it left](assets/claude-code-fix.png)
 
 ### Set it up
 

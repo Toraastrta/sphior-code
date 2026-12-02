@@ -37,6 +37,8 @@ export { runCli, type CliResult, type CliContext } from "./cli";
 export { mapFindingToControls, summarizeControls, type ControlRef, type ControlCoverage, type Framework } from "./framework/map";
 // MCP ハンドオフ（§0.6 自前 AI ゼロ・修正は顧客 AI へ）
 export { buildFixContext, buildFixContexts, LOCATION_STEP_PREFIX, type FixContext } from "./mcp/fix-context";
+// `sphior-scan fix`: 利用者の AI の CLI へ渡す指示文（決定論・コード非送信）
+export { buildFixPrompt, normalizeAgent, agentLabel, FIX_AGENTS, FIX_PROMPT_MAX_FINDINGS, type FixAgent, type FixPromptInput } from "./fix-prompt";
 export {
   handleScanFiles, handleExplainFinding, handleExplainFindings,
   handleListFindings, handleGetFinding, handleGetEvidencePack,

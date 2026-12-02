@@ -7,6 +7,7 @@
  */
 
 import { runCli } from "./engine/index";
+import { handOff } from "./ai-handoff";
 import { initPython } from "./python-ast";
 import { initGo } from "./go-ast";
 import { initPhp } from "./php-ast";
@@ -19,6 +20,15 @@ import { initC, initCpp } from "./cfamily-ast";
 import { initScala } from "./scala-ast";
 import { initSwift } from "./swift-ast";
 
+/** 人が読む表示に色を付けるか（SARIF / JSON には影響しない）。 */
+function wantsColor(): boolean {
+  const env = process.env;
+  if (env.NO_COLOR !== undefined && env.NO_COLOR !== "") return false;
+  if (env.FORCE_COLOR !== undefined && env.FORCE_COLOR !== "0" && env.FORCE_COLOR !== "false") return true;
+  if (env.TERM === "dumb") return false;
+  return Boolean(process.stderr.isTTY);
+}
+
 async function main(): Promise<void> {
   await Promise.all([initPython(), initGo(), initPhp(), initRuby(), initJava(), initCsharp(), initRust(), initKotlin(), initC(), initCpp(), initScala(), initSwift()].map((p) => p.catch(() => {})));
   const res = runCli(process.argv.slice(2), {
@@ -27,7 +37,12 @@ async function main(): Promise<void> {
     logErr: (m) => console.error(m),         // 診断（サマリ・警告・ヒント）
     // 端末なら人が読む形、パイプ/リダイレクトなら SARIF（`| jq` を壊さない）
     isTty: Boolean(process.stdout.isTTY),
+    // 表とサマリは stderr へ出るので stderr が端末かで決める。
+    // NO_COLOR（https://no-color.org）と TERM=dumb は常に色なし、FORCE_COLOR は強制で色あり。
+    color: wantsColor(),
   });
+  // `fix`: 指示文ができたら、入っている AI の CLI へ渡す（起動しなければ指示文を出す）
+  if (res.fix) process.exit(await handOff(res.fix));
   process.exit(res.exitCode);
 }
 

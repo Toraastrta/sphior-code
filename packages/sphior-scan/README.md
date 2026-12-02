@@ -60,6 +60,33 @@ did, `2` when nothing was scanned — the path does not exist, or an option is u
 an invalid value — so a typo in CI never passes as a clean scan. Options accept `--option value`
 and `--option=value`.
 
+In a terminal, each finding in the table is followed by one line on how to fix it, and severities
+are shown in color. Set `NO_COLOR=1` to turn color off; piped output never has color.
+
+### Fix with your AI assistant
+
+```
+sphior-scan fix [dir|file] [options]
+
+Options:
+  --min <severity>       include findings at or above this severity (default: high)
+  --with <assistant>     claude | codex | gemini | cursor-agent (default: the first found on PATH)
+  --print                print the instructions instead of starting an assistant
+  --no-ignore-file       do not read .sphiorignore
+```
+
+`fix` scans (the current directory if you leave it out), keeps the findings at `--min` or above,
+and starts your AI coding CLI — Claude Code, Codex, Gemini CLI or Cursor — with one instruction
+per place to fix: the file, line, CWE, why it matters and how to fix it. Your assistant writes the
+fix; `sphior-scan` itself never changes your code, and the instructions never contain your source
+or the value of a secret. When no assistant is found, or the output is not a terminal, the
+instructions are printed so you can paste them anywhere.
+
+```bash
+npx @sphior/scan fix
+npx @sphior/scan fix ./src --min medium --with codex
+```
+
 ### Excluding paths and accepting findings
 
 `.sphiorignore` at the scanned root, one entry per line — `<glob> [rule_id] [# reason]`:
