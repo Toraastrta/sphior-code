@@ -83,6 +83,8 @@ npx @sphior/scan fix
 Gemini CLI or Cursor (the first one it finds) with instructions for each one. See
 [Fix with your AI assistant](#fix-with-your-ai-assistant).
 
+![npx @sphior/scan run . lists seven findings; npx @sphior/scan fix hands the five critical and high ones to Claude Code, which fixes them, adds tests and lists what still needs a human decision (the wait while Claude Code works is sped up)](assets/sphior-fix.gif)
+
 To let your assistant scan on its own as it works, add the MCP server:
 
 ```bash
